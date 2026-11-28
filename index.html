@@ -154,7 +154,8 @@
       const serviceList=lines.map(line=>'- '+line.qty+' '+line.item.unit+' '+line.item.name+' ('+line.item.detail+')').join('\n');
       const specialList='\nBesonderheiten:\n- Sprossen: '+(muntinsInput.checked?'ja (+25 % auf Fensterleistungen)':'nein')+'\n- Feststehende / bodentiefe Verglasung: '+(fixedGlazingInput.checked?'ja, Foto-Prüfung erforderlich':'nein');
       const body='Hallo SureClean,\n\nich interessiere mich für folgende Leistungen:\n'+serviceList+specialList+'\n\nEinsatzort / PLZ: '+place+'\nAnfahrt: '+travelInfo.label+'\nVerschmutzung: '+(selected('dirt').nextElementSibling.textContent||'').split('\n').join(' · ')+'\nZugänglichkeit: '+(selected('height').nextElementSibling.textContent||'').split('\n').join(' · ')+'\nUnverbindliche Preisorientierung: '+euro.format(total)+'\n\nMein Name:\nStraße / Hausnummer:\nWunschtermin:\n\nIch hänge Fotos zur genaueren Einschätzung an.';
-      document.getElementById('estimateMail').href='mailto:SureClean@freenet.de?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);\n      document.getElementById('estimateWhatsapp').href='https://wa.me/4915511370750?text='+encodeURIComponent(body);
+      document.getElementById('estimateMail').href='mailto:SureClean@freenet.de?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+      document.getElementById('estimateWhatsapp').href='https://wa.me/4915511370750?text='+encodeURIComponent(body);
     }
     serviceInputs.forEach(input=>input.addEventListener('change',()=>{
       quantityValues[input.value]=input.checked?(Number(quantityValues[input.value])||priceData[input.value].defaultQty):0;
