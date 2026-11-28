@@ -117,7 +117,8 @@
     const activeServiceKeys=()=>serviceInputs.filter(input=>input.checked).map(input=>input.value);
     function renderQuantities(){Object.keys(priceData).forEach(key=>{const el=document.getElementById('qty-'+key);if(el)el.value=quantityValues[key];});}
     function calculate(){
-      const serviceKeys=activeServiceKeys().filter(key=>Number(quantityValues[key])>0);
+      Object.keys(priceData).forEach(function(key){var field=document.getElementById('qty-'+key);quantityValues[key]=Math.max(0,Number(field.value.replace(',','.'))||0);});
+      const serviceKeys=Object.keys(priceData).filter(key=>quantityValues[key]>0);
       const place=locationInput.value.trim()||'noch offen';
       const travelInfo=travelForPostcode(place==='noch offen'?'':place);
       const dirt=Number(selected('dirt').value);
@@ -152,7 +153,7 @@
       const subject='Anfrage '+(lines.length>1?'mehrerer Leistungen':(lines[0]?lines[0].item.name:'Reinigung'))+' · Preisorientierung '+euro.format(total);
       const serviceList=lines.map(line=>'- '+line.qty+' '+line.item.unit+' '+line.item.name+' ('+line.item.detail+')').join('\n');
       const specialList='\nBesonderheiten:\n- Sprossen: '+(muntinsInput.checked?'ja (+25 % auf Fensterleistungen)':'nein')+'\n- Feststehende / bodentiefe Verglasung: '+(fixedGlazingInput.checked?'ja, Foto-Prüfung erforderlich':'nein');
-      const body='Hallo SureClean,\n\nich interessiere mich für folgende Leistungen:\n'+serviceList+specialList+'\n\nEinsatzort / PLZ: '+place+'\nAnfahrt: '+travelInfo.label+'\nVerschmutzung: '+selected('dirt').nextElementSibling.innerText.split('\n').join(' · ')+'\nZugänglichkeit: '+selected('height').nextElementSibling.innerText.split('\n').join(' · ')+'\nUnverbindliche Preisorientierung: '+euro.format(total)+'\n\nMein Name:\nStraße / Hausnummer:\nWunschtermin:\n\nIch hänge Fotos zur genaueren Einschätzung an.';
+      const body='Hallo SureClean,\n\nich interessiere mich für folgende Leistungen:\n'+serviceList+specialList+'\n\nEinsatzort / PLZ: '+place+'\nAnfahrt: '+travelInfo.label+'\nVerschmutzung: '+(selected('dirt').nextElementSibling.textContent||'').split('\n').join(' · ')+'\nZugänglichkeit: '+(selected('height').nextElementSibling.textContent||'').split('\n').join(' · ')+'\nUnverbindliche Preisorientierung: '+euro.format(total)+'\n\nMein Name:\nStraße / Hausnummer:\nWunschtermin:\n\nIch hänge Fotos zur genaueren Einschätzung an.';
       document.getElementById('estimateMail').href='mailto:SureClean@freenet.de?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);\n      document.getElementById('estimateWhatsapp').href='https://wa.me/4915511370750?text='+encodeURIComponent(body);
     }
     serviceInputs.forEach(input=>input.addEventListener('change',()=>{
@@ -160,18 +161,20 @@
       renderQuantities();
       calculate();
     }));
-    serviceQuantities.addEventListener('input',event=>{
-      const input=event.target.closest('input[data-service]');
-      if(!input)return;
-      quantityValues[input.dataset.service]=input.value;
-      const service=serviceInputs.find(item=>item.value===input.dataset.service);
-      if(service)service.checked=Number(input.value)>0;
-      calculate();
+    Object.keys(priceData).forEach(function(key){
+      var field=document.getElementById('qty-'+key);
+      function refresh(){
+        quantityValues[key]=Math.max(0,Number(field.value.replace(',','.'))||0);
+        serviceInputs.forEach(function(service){if(service.value===key)service.checked=quantityValues[key]>0;});
+        calculate();
+      }
+      field.addEventListener('input',refresh);
+      field.addEventListener('change',refresh);
+      field.addEventListener('keyup',refresh);
     });
     [...dirtInputs,...heightInputs,muntinsInput,fixedGlazingInput].forEach(el=>el.addEventListener('input',calculate));
     locationInput.addEventListener('input',()=>{locationInput.value=locationInput.value.replace(/\D/g,'').slice(0,5);calculate();});
     document.getElementById('priceForm').addEventListener('submit',event=>event.preventDefault());
-    renderQuantities();
     calculate();
   </script>
   <script>
